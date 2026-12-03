@@ -1,0 +1,205 @@
+/* Letterfall: a night sky, chunky letter tiles, and one bright accent. */
+* { box-sizing: border-box; }
+
+:root {
+  --ink: #f4f1ea;
+  --ink-dim: #b9b4c7;
+  --tile: #2b2a4a;
+  --tile-edge: #45436e;
+  --accent: #ffb347;
+  --good: #58d68d;
+  --bad: #ff6b6b;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: linear-gradient(180deg, #14132b 0%, #1d1b3a 55%, #241d47 100%);
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  display: flex;
+  justify-content: center;
+}
+
+#root { width: 100%; max-width: 640px; padding: 20px 16px 32px; }
+
+.app { display: flex; flex-direction: column; gap: 14px; }
+
+/* Header: title on the left, four stat boxes on the right. */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.tagline { margin: 2px 0 0; color: var(--ink-dim); font-size: 14px; }
+
+.stats { display: flex; gap: 8px; }
+
+.stat {
+  background: #23224a;
+  border: 1px solid var(--tile-edge);
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-width: 64px;
+  text-align: center;
+}
+
+.stat-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--ink-dim); }
+.stat-value { display: block; font-size: 19px; font-weight: 700; }
+
+/* Next-letter preview and the board. */
+.board-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+.next { font-size: 14px; color: var(--ink-dim); display: flex; align-items: center; gap: 8px; }
+
+.mini-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #241d47;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  padding: 10px;
+  background: #1a1936;
+  border: 1px solid var(--tile-edge);
+  border-radius: 14px;
+}
+
+.board.dimmed { opacity: 0.45; }
+
+.cell {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: #262549;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.cell.filled { background: var(--tile); border-color: var(--tile-edge); }
+.cell.filled:hover { transform: translateY(-2px); border-color: var(--accent); }
+.cell.picked { background: var(--accent); border-color: #ffd27a; transform: translateY(-2px); }
+.cell.picked .letter, .cell.picked .points { color: #241d47; }
+
+.letter { font-size: 26px; font-weight: 800; line-height: 1; }
+.points { font-size: 10px; color: var(--ink-dim); margin-top: 2px; }
+
+/* The word tray: the word being built, and its feedback flash. */
+.tray {
+  background: #23224a;
+  border: 1px solid var(--tile-edge);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.word { font-size: 26px; font-weight: 800; letter-spacing: 0.2em; min-height: 34px; }
+.word.empty { font-size: 15px; font-weight: 400; letter-spacing: normal; color: var(--ink-dim); }
+.hint { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+
+.tray.flash-good { border-color: var(--good); background: #1d3a2b; }
+.tray.flash-bad { border-color: var(--bad); background: #3d2126; animation: shake 0.25s ease; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Footer: shuffle button and the warning line. */
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.shuffle {
+  background: #2e2c58;
+  color: var(--ink);
+  border: 1px solid var(--tile-edge);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.shuffle:hover:not(:disabled) { border-color: var(--accent); }
+.shuffle:disabled { opacity: 0.4; cursor: default; }
+
+.foot-note { font-size: 12px; color: var(--ink-dim); margin: 0; }
+
+/* Overlays: how-to-play and game over share one card style. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 11, 28, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.overlay.hidden { display: none; }
+
+.card {
+  background: #23224a;
+  border: 1px solid var(--tile-edge);
+  border-radius: 16px;
+  padding: 26px 28px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+
+.card h2 { margin: 0 0 12px; font-size: 26px; color: var(--accent); }
+
+.rules { margin: 0 0 14px; padding-left: 20px; line-height: 1.55; font-size: 15px; }
+.rules li { margin-bottom: 6px; }
+
+.controls { font-size: 13px; color: var(--ink-dim); margin: 0 0 18px; }
+
+.play {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #241d47;
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.play:hover { filter: brightness(1.08); }
+
+.final-label { color: var(--ink-dim); margin: 0; font-size: 13px; letter-spacing: 0.12em; }
+.final-score { font-size: 52px; font-weight: 800; margin: 2px 0 10px; color: var(--accent); }
+.final-detail { margin: 4px 0; font-size: 15px; }
